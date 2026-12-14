@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Laptop Price Sorting</title>
+<style>
+body {font-family: Arial,sans-serif; margin:30px auto; padding:0 15px; max-width:900px;}
+table {border-collapse:collapse;width:100%;} th,td {border:1px solid #ccc;padding:8px;text-align:left;} th {background:#eee;} textarea {width:100%;height:100px;box-sizing:border-box;padding:8px;} input {width:100%;box-sizing:border-box;padding:5px;} button {padding:8px 12px;margin:5px 4px 5px 0;cursor:pointer;border:1px solid #ccc;border-radius:4px;} .insertion {background:#2563eb;color:white;border:0;} .merge {background:#15803d;color:white;border:0;} hr {margin-top:20px;} h1 {margin-bottom:4px;}
+</style></head><body>
+<h1>Laptop Price Sorting</h1><p>Analisis Kompleksitas Algoritma</p>
+<h2>Input Data Laptop</h2><label for="paste">Paste Data Pengujian (TXT)</label><p><textarea id="paste" placeholder="Paste data Company, TypeName, dan Price di sini"></textarea></p>
+<button onclick="pasteToTable()">Masukkan ke Tabel</button><button onclick="clearTable()">Kosongkan Tabel</button>
+<p>Jumlah baris input: <span id="count">0</span></p>
+<table><thead><tr><th>Company</th><th>TypeName</th><th>Price (€)</th></tr></thead><tbody id="inputRows"></tbody></table>
+<button onclick="addRow()">Tambah Baris</button><p><button class="insertion" onclick="runSort('insertion')">Insertion Sort</button><button class="merge" onclick="runSort('merge')">Merge Sort</button></p><hr>
+<h2>Hasil Sorting</h2><div id="result">Belum ada hasil pengurutan.</div>
+<script src="dataset.js"></script><script src="insertion_sort.js"></script><script src="merge_sort.js"></script><script src="main.js"></script></body></html>
