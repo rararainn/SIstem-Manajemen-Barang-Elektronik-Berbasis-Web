@@ -1,14 +1,166 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Laptop Price Sorting</title>
-<style>
-body {font-family: Arial,sans-serif; margin:30px auto; padding:0 15px; max-width:900px;}
-table {border-collapse:collapse;width:100%;} th,td {border:1px solid #ccc;padding:8px;text-align:left;} th {background:#eee;} textarea {width:100%;height:100px;box-sizing:border-box;padding:8px;} input {width:100%;box-sizing:border-box;padding:5px;} button {padding:8px 12px;margin:5px 4px 5px 0;cursor:pointer;border:1px solid #ccc;border-radius:4px;} .insertion {background:#2563eb;color:white;border:0;} .merge {background:#15803d;color:white;border:0;} hr {margin-top:20px;} h1 {margin-bottom:4px;}
-</style></head><body>
-<h1>Laptop Price Sorting</h1><p>Analisis Kompleksitas Algoritma</p>
-<h2>Input Data Laptop</h2><label for="paste">Paste Data Pengujian (TXT)</label><p><textarea id="paste" placeholder="Paste data Company, TypeName, dan Price di sini"></textarea></p>
-<button onclick="pasteToTable()">Masukkan ke Tabel</button><button onclick="clearTable()">Kosongkan Tabel</button>
-<p>Jumlah baris input: <span id="count">0</span></p>
-<table><thead><tr><th>Company</th><th>TypeName</th><th>Price (€)</th></tr></thead><tbody id="inputRows"></tbody></table>
-<button onclick="addRow()">Tambah Baris</button><p><button class="insertion" onclick="runSort('insertion')">Insertion Sort</button><button class="merge" onclick="runSort('merge')">Merge Sort</button></p><hr>
-<h2>Hasil Sorting</h2><div id="result">Belum ada hasil pengurutan.</div>
-<script src="dataset.js"></script><script src="insertion_sort.js"></script><script src="merge_sort.js"></script><script src="main.js"></script></body></html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5100d8">
+  <title>Laptop Price Sorting</title>
+  <style>
+    :root {
+      --ink: #24123d;
+      --muted: #675477;
+      --glass: rgba(255,255,255,.34);
+      --glass-border: rgba(255,255,255,.46);
+      --line: rgba(59,24,87,.25);
+      --violet: #6500e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 22px 56px;
+      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse at 76% 3%, rgba(255,80,0,.42), transparent 22rem),
+        linear-gradient(165deg, #3d00f5 0%, #6800bd 36%, #92005f 69%, #c40016 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+    .page { width: min(100%, 900px); margin: 0 auto; position: relative; isolation: isolate; }
+    .hero {
+      width: 100%; min-height: 158px; display: flex; align-items: center;
+      gap: 8px; position: relative; isolation: isolate; margin: 0 0 12px;
+    }
+    .hero-flame {
+      position: absolute; z-index: -1; width: 30%; height: 300px;
+      right: -2%; top: -28px; object-fit: contain; object-position: center;
+      opacity: .88; pointer-events: none; filter: saturate(1.12);
+    }
+    .hero-laptop {
+      display: block; position: relative; z-index: 1; flex: 0 0 190px;
+      width: 190px; height: 300px; object-fit: contain;
+      transform-origin: 50% 55%;
+      animation: laptop-rock 4.8s ease-in-out infinite;
+      filter: drop-shadow(0 10px 9px rgba(20,0,50,.28));
+    }
+    .hero-title {
+      display: block; position: relative; z-index: 2; flex: 1 1 auto;
+      min-width: 0; width: calc(100% - 198px); height: auto; object-fit: contain;
+      filter: drop-shadow(2px 4px 0 rgba(25,0,61,.35));
+    }
+    @keyframes laptop-rock {
+      0%, 100% { transform: perspective(700px) rotateY(-9deg) rotateZ(-5deg) translateY(0) scale(1); }
+      25% { transform: perspective(700px) rotateY(8deg) rotateZ(4deg) translateY(-7px) scale(1.035); }
+      50% { transform: perspective(700px) rotateY(-5deg) rotateZ(7deg) translateY(-2px) scale(1.02); }
+      75% { transform: perspective(700px) rotateY(10deg) rotateZ(-3deg) translateY(-8px) scale(1.04); }
+    }
+    h2 { font-size: 1.22rem; margin: 10px 0 12px; color: #fff; text-shadow: 2px 2px 0 #18002d, -1px -1px 0 #18002d, 1px -1px 0 #18002d, -1px 1px 0 #18002d; }
+    .section { margin: 0 0 26px; }
+    .glass-panel {
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(28,0,62,.16), inset 0 1px 0 rgba(255,255,255,.35);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .input-panel { padding: 15px 18px 17px; }
+    label { display: block; font-size: .88rem; font-weight: 700; margin: 0 0 8px; color: #fff; text-shadow: 1px 1px 2px #34104c; }
+    textarea {
+      display: block; width: 100%; min-height: 82px; resize: vertical;
+      border: 1px solid rgba(255,255,255,.5); border-radius: 14px;
+      padding: 13px 15px; background: rgba(255,255,255,.18);
+      color: #24123d; font: 13px Georgia, serif; outline: none;
+      box-shadow: inset 0 2px 8px rgba(39,0,76,.08);
+    }
+    textarea::placeholder { color: rgba(255,255,255,.78); }
+    textarea:focus, input:focus { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.2); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 10px 0 13px; }
+    button {
+      appearance: none; border: 1px solid rgba(255,255,255,.42); border-radius: 999px;
+      padding: 9px 17px; cursor: pointer; color: #3a1556;
+      font: 700 12px Georgia, serif; background: linear-gradient(180deg, #f5d9ff, #c99be8);
+      box-shadow: 0 4px 10px rgba(28,0,60,.2), inset 0 1px 0 rgba(255,255,255,.8);
+      transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+    }
+    button:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 7px 14px rgba(28,0,60,.25); }
+    button:active { transform: translateY(0); }
+    .clear-btn { background: linear-gradient(180deg, #e8d4f8, #b98ad8); }
+    .insertion { background: linear-gradient(180deg, #f2d9ff, #c18bea); }
+    .merge { background: linear-gradient(180deg, #ffe1d4, #f3a68c); }
+    .count { margin-left: auto; font-size: .88rem; color: #fff; text-shadow: 1px 1px 2px #35104d; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: 13px; background: rgba(255,255,255,.37); box-shadow: 0 8px 22px rgba(32,0,65,.12); }
+    th, td { padding: 10px 12px; text-align: center; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    th:last-child, td:last-child { border-right: 0; }
+    th { color: #5a4a68; background: rgba(255,247,255,.91); font-size: .92rem; font-style: italic; letter-spacing: .3px; }
+    td { color: #28143e; background: rgba(255,255,255,.12); }
+    tbody tr:last-child td { border-bottom: 0; }
+    td input { width: 100%; min-width: 0; border: 1px solid rgba(79,35,103,.2); border-radius: 7px; padding: 8px; background: rgba(255,255,255,.65); color: #29123f; font: 13px Georgia,serif; outline: none; }
+    .table-wrap { overflow-x: auto; border-radius: 13px; }
+    .table-wrap table { min-width: 440px; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0 24px; }
+    .sort-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .result-heading { margin-top: 2px; margin-bottom: 14px; }
+    #result { min-height: 160px; padding: 0; color: #fff; text-shadow: 1px 1px 2px rgba(34,0,53,.5); }
+    #result > p { display: inline-block; margin: 0 8px 10px 0; padding: 9px 12px; border: 1px solid rgba(255,255,255,.32); border-radius: 10px; background: rgba(255,255,255,.18); font-size: .9rem; }
+    #result table { margin-top: 10px; text-shadow: none; }
+    #result table td { background: rgba(255,255,255,.25); }
+    .result-empty { padding: 15px 18px; border: 1px dashed rgba(255,255,255,.48); border-radius: 14px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.9); }
+    @media (max-width: 600px) {
+      body { padding: 16px 14px 36px; }
+      .hero { min-height: 112px; gap: 3px; margin-bottom: 10px; }
+      .hero-laptop { flex-basis: 112px; width: 112px; height: 112px; }
+      .hero-title { width: calc(100% - 115px); }
+      .hero-flame { width: 58%; height: 125px; right: -5%; top: -12px; }
+      .input-panel { padding: 13px; }
+      .count { width: 100%; margin-left: 0; }
+      .actions { align-items: flex-start; }
+      th, td { padding: 9px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <img class="hero-flame" src="flame.webp" alt="" aria-hidden="true">
+      <img class="hero-laptop" src="laptop.webp" alt="Ilustrasi laptop berputar">
+      <img class="hero-title" src="title.webp" alt="Laptop Price Sorting">
+    </header>
+
+    <section class="section">
+      <h2>Input Data Laptop</h2>
+      <div class="glass-panel input-panel">
+        <label for="paste">Paste Data Pengujian (TXT)</label>
+        <textarea id="paste" placeholder="Masukkan data Company, TypeName, dan Price di sini"></textarea>
+      </div>
+      <div class="toolbar">
+        <button onclick="pasteToTable()">Masukkan ke Tabel</button>
+        <button class="clear-btn" onclick="clearTable()">Kosongkan Tabel</button>
+        <span class="count">Jumlah baris input: <strong id="count">0</strong></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Company</th><th>TypeName</th><th>Price (€)</th></tr></thead>
+          <tbody id="inputRows"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button onclick="addRow()">Tambah Baris</button>
+        <div class="sort-actions">
+          <button class="insertion" onclick="runSort('insertion')">Insertion Sort</button>
+          <button class="merge" onclick="runSort('merge')">Merge Sort</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="result-heading">Hasil Sorting</h2>
+      <div id="result"><div class="result-empty">Belum ada hasil pengurutan.</div></div>
+    </section>
+  </main>
+  <script src="dataset.js"></script>
+  <script src="insertion_sort.js"></script>
+  <script src="merge_sort.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
