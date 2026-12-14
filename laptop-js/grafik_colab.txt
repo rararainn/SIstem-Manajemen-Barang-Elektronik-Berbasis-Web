@@ -1,0 +1,33 @@
+%%javascript
+const root = document.createElement('div');
+element.append(root);
+const sizes = [100,200,400,600,800,1000];
+const cases = ['Best Case','Average Case','Worst Case Insertion Sort','Worst Case Merge Sort'];
+const algorithms = ['Insertion Sort','Merge Sort'];
+const rows = [];
+const table = document.createElement('table');
+root.append(table);
+table.innerHTML = '<tr><th>Kondisi</th><th>n</th><th>Algoritma</th><th>Waktu (ms)</th><th>Perbandingan</th></tr>';
+for (const condition of cases) for (const n of sizes) for (const algorithm of algorithms) {
+  const tr = table.insertRow();
+  for (const v of [condition,n,algorithm]) tr.insertCell().textContent = v;
+  const fields = Array.from({length:2},()=>{const i=document.createElement('input'); i.type='number'; i.min=0; i.step='any'; i.style.width='100px'; tr.insertCell().append(i); return i;});
+  rows.push({condition,n,algorithm,fields});
+}
+const button=document.createElement('button'); button.textContent='Buat Grafik'; root.append(button);
+const output=document.createElement('div'); root.append(output);
+button.onclick=()=>{
+  if(rows.some(r=>r.fields.some(f=>f.value==='' || !f.checkValidity()))){alert('Isi seluruh hasil pengujian dengan angka valid.');return;}
+  output.replaceChildren();
+  for(const condition of cases) for(let metric=0;metric<2;metric++){
+    const canvas=document.createElement('canvas'); canvas.width=800; canvas.height=420; output.append(canvas);
+    const ctx=canvas.getContext('2d'); ctx.fillStyle='white';ctx.fillRect(0,0,800,420);ctx.fillStyle='black';ctx.font='bold 17px Arial';ctx.fillText(condition+' — '+(metric===0?'Waktu Eksekusi (ms)':'Jumlah Perbandingan'),70,25);
+    const selected=rows.filter(r=>r.condition===condition); const max=Math.max(1,...selected.map(r=>Number(r.fields[metric].value)))*1.1;
+    const x=n=>85+(n-sizes[0])/(sizes[sizes.length-1]-sizes[0])*660;const y=v=>340-v/max*280;
+    ctx.font='12px Arial';for(let j=0;j<=5;j++){const v=max*j/5;ctx.strokeStyle='#ddd';ctx.beginPath();ctx.moveTo(85,y(v));ctx.lineTo(745,y(v));ctx.stroke();ctx.fillStyle='black';ctx.fillText(Number(v.toPrecision(4)),5,y(v)+4);}
+    ctx.strokeStyle='black';ctx.beginPath();ctx.moveTo(85,60);ctx.lineTo(85,340);ctx.lineTo(745,340);ctx.stroke();
+    for(const n of sizes)ctx.fillText(n,x(n)-12,358);ctx.fillText('Ukuran data (n)',350,380);
+    algorithms.forEach((algorithm,i)=>{const color=['#2563eb','#15803d'][i];ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.beginPath();selected.filter(r=>r.algorithm===algorithm).forEach((r,j)=>{const px=x(r.n),py=y(Number(r.fields[metric].value));if(j===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});ctx.stroke();for(const r of selected.filter(r=>r.algorithm===algorithm)){ctx.beginPath();ctx.arc(x(r.n),y(Number(r.fields[metric].value)),4,0,Math.PI*2);ctx.fill();}ctx.fillText(algorithm,250+i*180,405);});
+    const link=document.createElement('a');link.textContent='Simpan PNG';link.download=condition+'-'+metric+'.png';link.href=canvas.toDataURL();output.append(link,document.createElement('hr'));
+  }
+};

@@ -1,8 +1,7 @@
-
 class MergeSort {
     Sort(data) {
         const temp = new Array(data.length);
-        return mergeSort(data, temp, 0, data.length);
+        mergeSort(data, temp, 0, data.length);
     }
 }
 
@@ -10,25 +9,20 @@ function mergeSort(data, temp, left, right) {
     const n = right - left;
 
     if (n <= 1) {
-        return 0;
+        return;
     }
 
     const mid = left + (n - n % 2) / 2;
 
-    let comparisons = mergeSort(data, temp, left, mid);
-    comparisons += mergeSort(data, temp, mid, right);
-    comparisons += merge(data, temp, left, mid, right);
-
-    return comparisons;
+    mergeSort(data, temp, left, mid);
+    mergeSort(data, temp, mid, right);
+    merge(data, temp, left, mid, right);
 }
 
 function merge(data, temp, left, mid, right) {
     let i = left, j = mid, k = left;
-    let comparisons = 0;
 
     while (i < mid && j < right) {
-        comparisons++;
-
         if (data[i].Price <= data[j].Price) {
             temp[k++] = data[i++];
         } else {
@@ -47,6 +41,4 @@ function merge(data, temp, left, mid, right) {
     for (let x = left; x < right; x++) {
         data[x] = temp[x];
     }
-
-    return comparisons;
 }
