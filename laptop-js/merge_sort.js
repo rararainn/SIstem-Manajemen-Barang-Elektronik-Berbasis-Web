@@ -7,11 +7,13 @@ class MergeSort {
 }
 
 function mergeSort(data, temp, left, right) {
-    if (right - left <= 1) {
+    const n = right - left;
+
+    if (n <= 1) {
         return 0;
     }
 
-    const mid = Math.floor((left + right) / 2);
+    const mid = left + (n - n % 2) / 2;
 
     let comparisons = mergeSort(data, temp, left, mid);
     comparisons += mergeSort(data, temp, mid, right);
