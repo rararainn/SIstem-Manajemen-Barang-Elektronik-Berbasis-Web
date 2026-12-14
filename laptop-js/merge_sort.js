@@ -1,44 +1,61 @@
+
 class MergeSort {
-    Sort(data) {
-        const temp = new Array(data.length);
-        mergeSort(data, temp, 0, data.length);
+    Sort(arr) {
+        mergeSort(arr, 0, arr.length - 1);
     }
 }
 
-function mergeSort(data, temp, left, right) {
-    const n = right - left;
+function merge(arr, left, mid, right) {
+    const n1 = mid - left + 1;
+    const n2 = right - mid;
 
-    if (n <= 1) {
+    const L = new Array(n1);
+    const R = new Array(n2);
+
+    for (let i = 0; i < n1; i++) {
+        L[i] = arr[left + i];
+    }
+
+    for (let j = 0; j < n2; j++) {
+        R[j] = arr[mid + 1 + j];
+    }
+
+    let i = 0, j = 0;
+    let k = left;
+
+    while (i < n1 && j < n2) {
+        if (L[i].Price <= R[j].Price) {
+            arr[k] = L[i];
+            i++;
+        } else {
+            arr[k] = R[j];
+            j++;
+        }
+        k++;
+    }
+
+    while (i < n1) {
+        arr[k] = L[i];
+        i++;
+        k++;
+    }
+
+    while (j < n2) {
+        arr[k] = R[j];
+        j++;
+        k++;
+    }
+}
+
+function mergeSort(arr, left, right) {
+    if (left >= right) {
         return;
     }
 
+    const n = right - left;
     const mid = left + (n - n % 2) / 2;
 
-    mergeSort(data, temp, left, mid);
-    mergeSort(data, temp, mid, right);
-    merge(data, temp, left, mid, right);
-}
-
-function merge(data, temp, left, mid, right) {
-    let i = left, j = mid, k = left;
-
-    while (i < mid && j < right) {
-        if (data[i].Price <= data[j].Price) {
-            temp[k++] = data[i++];
-        } else {
-            temp[k++] = data[j++];
-        }
-    }
-
-    while (i < mid) {
-        temp[k++] = data[i++];
-    }
-
-    while (j < right) {
-        temp[k++] = data[j++];
-    }
-
-    for (let x = left; x < right; x++) {
-        data[x] = temp[x];
-    }
+    mergeSort(arr, left, mid);
+    mergeSort(arr, mid + 1, right);
+    merge(arr, left, mid, right);
 }
