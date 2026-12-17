@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5100d8">
+  <title>Laptop Price Sorting</title>
+  <style>
+    :root {
+      --ink: #24123d;
+      --muted: #675477;
+      --glass: rgba(255,255,255,.34);
+      --glass-border: rgba(255,255,255,.46);
+      --line: rgba(59,24,87,.25);
+      --violet: #6500e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 22px 56px;
+      color: #fff;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse at 76% 3%, rgba(255,80,0,.42), transparent 22rem),
+        linear-gradient(165deg, #3d00f5 0%, #6800bd 36%, #92005f 69%, #c40016 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+    .page { width: min(100%, 900px); margin: 0 auto; position: relative; isolation: isolate; }
+    .hero {
+      width: 100%; min-height: 158px; display: flex; align-items: center;
+      gap: 8px; position: relative; isolation: isolate; margin: 0 0 12px;
+    }
+    .hero-flame {
+      position: absolute; z-index: -1; width: 30%; height: 300px;
+      right: -2%; top: -28px; object-fit: contain; object-position: center;
+      opacity: .88; pointer-events: none; filter: saturate(1.12);
+    }
+    .hero-laptop {
+      display: block; position: relative; z-index: 1; flex: 0 0 190px;
+      width: 190px; height: 215px; object-fit: contain;
+      transform-origin: 50% 55%;
+      animation: laptop-rock 4.8s ease-in-out infinite;
+      filter: drop-shadow(0 10px 9px rgba(20,0,50,.28));
+    }
+    .hero-title {
+      display: block; position: relative; z-index: 2; flex: 1 1 auto;
+      min-width: 0; width: calc(100% - 198px); height: auto; object-fit: contain;
+      filter: drop-shadow(2px 4px 0 rgba(25,0,61,.35));
+    }
+    @keyframes laptop-rock {
+      0%, 100% { transform: perspective(700px) rotateY(-9deg) rotateZ(-5deg) translateY(0) scale(1); }
+      25% { transform: perspective(700px) rotateY(8deg) rotateZ(4deg) translateY(-7px) scale(1.035); }
+      50% { transform: perspective(700px) rotateY(-5deg) rotateZ(7deg) translateY(-2px) scale(1.02); }
+      75% { transform: perspective(700px) rotateY(10deg) rotateZ(-3deg) translateY(-8px) scale(1.04); }
+    }
+    h2 { font-size: 1.22rem; margin: 10px 0 12px; color: #fff; text-shadow: 2px 2px 0 #18002d, -1px -1px 0 #18002d, 1px -1px 0 #18002d, -1px 1px 0 #18002d; }
+    .section { margin: 0 0 26px; }
+    .glass-panel {
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(28,0,62,.16), inset 0 1px 0 rgba(255,255,255,.35);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .panel { padding: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    button, select {
+      appearance: auto; border: 1px solid rgba(255,255,255,.5); border-radius: 10px;
+      padding: 11px 16px; color: #3a1556; background: #f3defa;
+      font: 700 13px Georgia, serif;
+    }
+    button { cursor: pointer; }
+    .case-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+    .case-button { border-radius: 13px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left; padding: 16px 14px; font-size: 1rem; min-height: 74px; }
+    .case-button small { font-size: .78rem; font-weight: 400; color: #65466f; }
+    .case-button[aria-pressed="true"] { background: #4f008d; color: white; border-color: #ead1fd; box-shadow: 0 0 0 2px #fff6; }
+    .case-button[aria-pressed="true"] small { color: #f4dafa; }
+    .case-button[aria-pressed="true"]:hover:not(:disabled) { background: #6600ac; }
+    .test-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 13px; flex-wrap: wrap; }
+    .test-meta .status { margin: 0; flex: 1 1 220px; }
+    .test-meta .count { flex: 0 0 auto; width: auto; }
+    @media (max-width: 600px) { .case-grid { grid-template-columns: 1fr; } .case-button { min-height: 60px; } }
+
+    button:hover:not(:disabled) { background: #fff; }
+    button:disabled, select:disabled { opacity: .55; cursor: wait; }
+    button:focus-visible, select:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .count { margin-left: auto; font-size: .9rem; }
+    .status { margin: 13px 0 0; line-height: 1.5; }
+    .status.error { color: #fff2be; font-weight: bold; }
+    .table-wrap { overflow-x: auto; border-radius: 13px; background: #f8f1fb; }
+    .table-wrap table { min-width: 520px; }
+    .sorted-wrap { max-height: 420px; overflow: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; color: var(--ink); background: #fff; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e9e0ed; }
+    th { color: #553567; background: #f0e6f5; font-size: .84rem; }
+    td { font-size: .9rem; }
+    tbody tr:nth-child(even) { background: #faf6fc; }
+    .sorted-wrap th { position: sticky; top: 0; z-index: 1; }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+    .summary-note { line-height: 1.5; margin: 12px 0 0; font-size: .88rem; }
+    .chart-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
+    .chart-card { background: #fff; border-radius: 14px; padding: 12px; color: #251337; min-width: 0; }
+    .chart-card h3 { font-size: 1.02rem; margin: 3px 0 7px; }
+    .chart-card canvas { width: 100%; max-width: 800px; height: auto; display: block; margin: auto; }
+    .chart-card .chart-footer { font: 12px Georgia, serif; margin: 8px 0 0; color: #625470; }
+    .chart-card .chart-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .chart-card a { color: #5c2189; font-size: .82rem; font-weight: bold; }
+    .chart-card details { margin-top: 8px; font-size: .84rem; }
+    .chart-card summary { cursor: pointer; color: #5c2189; }
+    .chart-card details table { margin-top: 8px; }
+    .chart-card details th, .chart-card details td { padding: 6px; font-size: .78rem; }
+    .metric-controls { margin: 0 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .metric-controls label, .toolbar label { font-size: .88rem; font-weight: bold; }
+    .hero-flame, .hero-title, .hero-laptop { pointer-events: none; }
+    .case-list { display: grid; gap: 12px; margin-top: 14px; position: relative; z-index: 2; }
+    .case-panel { border: 1px solid var(--glass-border); border-radius: 14px; background: var(--glass); overflow: hidden; }
+    .case-panel > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; background:#f3defa; color:#3a1556; font-weight:bold; font-size:1.05rem; }
+    .case-panel > summary::-webkit-details-marker { display:none; }
+    .case-panel > summary::after { content:"+"; font:bold 23px Arial,sans-serif; }
+    .case-panel[open] > summary { background:#4f008d;color:white; }
+    .case-panel[open] > summary::after { content:"−"; }
+    .case-panel > summary small { display:block; font-size:.85rem; font-weight:normal; margin-top:4px; }
+    .case-panel > summary:focus-visible { outline:3px solid #fff;outline-offset:-4px; }
+    .case-panel > summary:hover { background:#e9ccfa;color:#3a1556; }
+    .case-panel[open] > summary:hover { background:#6600ac;color:#fff; }
+    .case-body { padding: 16px; }
+    .case-status { background:rgba(25,0,65,.34); padding:10px 12px; border-radius:8px; margin:0 0 12px; font-size:.9rem; line-height:1.5; }
+    .case-status.error { background:#7d2238; }
+    .case-panel h3 { margin:20px 0 10px; font-size:1.04rem; }
+    .fallback-plot { display:block;width:100%;max-width:800px;height:auto;margin:auto; }
+    .data-controls { display:flex; flex-wrap:wrap; align-items:center;gap:10px;margin-top:14px; }
+    .upload-box { display: grid; gap: 12px; }
+    .upload-box label { font-weight: bold; }
+    .upload-box input[type="file"] { display:block; width:100%; max-width:100%; padding:10px; border:1px solid #dfc7ed; border-radius:10px; background:#faf4fd; color:#3a1556; font:inherit; }
+    .upload-box input[type="file"]::file-selector-button { border:0; border-radius:7px; margin-right:9px; padding:8px 10px; background:#ead1fa; color:#4f008d; font-weight:bold; cursor:pointer; }
+    .upload-box .upload-hint { margin:0; font-size:.85rem; line-height:1.5; }
+    .upload-box .rerun { justify-self:start; font-size:.95rem; }
+    .custom-file-label { font-size:.9rem; margin:0; overflow-wrap:anywhere; }
+    [hidden] { display: none !important; }
+    @media (max-width: 800px) { .chart-grid { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .hero-laptop { animation: none; } }
+    @media (max-width: 600px) {
+      body { padding: 16px 14px 36px; }
+      .hero { min-height: 112px; gap: 3px; margin-bottom: 10px; }
+      .hero-laptop { flex-basis: 112px; width: 112px; height: 112px; }
+      .hero-title { width: calc(100% - 115px); }
+      .hero-flame { width: 58%; height: 125px; right: -5%; top: -12px; }
+      .panel { padding: 13px; }
+      .count { width: 100%; margin-left: 0; }
+
+      th, td { padding: 9px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <img class="hero-flame" src="flame.webp" alt="" aria-hidden="true">
+      <img class="hero-laptop" src="laptop.webp" alt="Ilustrasi laptop berputar">
+      <img class="hero-title" src="title.webp" alt="Laptop Price Sorting">
+    </header>
+
+    <section class="section">
+      <h2>Pengujian Sorting</h2>
+      <p id="script-status" class="status" role="status">Pilih skenario. Hasil uji tersimpan bisa dibuka tanpa JavaScript.</p>
+      <div class="case-list">
+        <details class="case-panel custom-panel" data-case="custom" name="cases">
+          <summary><span>Upload CSV Sendiri<small>Uji dataset milikmu</small></span></summary>
+          <div class="case-body">
+            <div class="upload-box">
+              <label for="custom-csv">Pilih file CSV</label>
+              <input id="custom-csv" class="csv-input" type="file" accept=".csv,text/csv" disabled>
+              <p class="upload-hint">Kolom yang dibutuhkan: Company, TypeName, Price (atau Price_euros). Maksimal 5.000 baris dan 10 MB. <a href="data:text/csv;charset=utf-8,Company%2CTypeName%2CPrice%0AAcer%2CNotebook%2C500%0AApple%2CUltrabook%2C1200%0ALenovo%2CNotebook%2C400" download="contoh.csv" style="color:#fff">Contoh CSV</a></p>
+              <p class="custom-file-label" hidden></p>
+              <button class="rerun" type="button" disabled>Jalankan Sorting CSV</button>
+              <p class="case-status" role="status" aria-live="polite">Pilih file CSV untuk memulai.</p>
+            </div>
+            <div class="custom-results" hidden>
+              <h3>Hasil Pengujian</h3>
+              <div class="toolbar metric-controls">
+                <label>Running time <select class="metric" disabled><option value="estimated">Estimasi T(n)</option><option value="measured">Waktu aktual</option></select></label>
+              </div>
+              <div class="table-wrap"><table>
+                <thead><tr><th>Algoritma</th><th>Jumlah data</th><th>C(n)</th><th>Running time (ms)</th></tr></thead>
+                <tbody><tr><td>Insertion Sort</td><td class="dataset-count">—</td><td class="insertion-count">—</td><td class="insertion-time">—</td></tr>
+                <tr><td>Merge Sort</td><td class="dataset-count">—</td><td class="merge-count">—</td><td class="merge-time">—</td></tr></tbody>
+              </table></div>
+              <h3>Grafik Perbandingan Running Time</h3>
+              <div class="chart-card">
+                <canvas hidden role="img" aria-label="Grafik perbandingan Insertion Sort dan Merge Sort"></canvas>
+                <a class="save-chart" hidden download="grafik-csv.png">Simpan grafik PNG</a>
+                <details><summary>Lihat nilai pengujian per ukuran data</summary><table><thead><tr><th>n</th><th>Insertion (ms)</th><th>Merge (ms)</th></tr></thead><tbody class="sample-results"></tbody></table></details>
+              </div>
+              <p class="metric-note summary-note"></p>
+              <h3>Hasil Sorting Harga</h3>
+              <label>Tampilkan: <select class="view-data" disabled><option value="sorted">Data setelah sorting</option><option value="input">Data sebelum sorting</option></select></label>
+              <div class="table-wrap sorted-wrap"><table><thead><tr><th>No.</th><th>Company</th><th>TypeName</th><th>Price (€)</th></tr></thead><tbody class="sorted-rows"></tbody></table></div>
+            </div>
+          </div>
+        </details>
+        <!-- GENERATED_CASES -->
+      </div>
+    </section>
+  </main>
+  <script src="csv-bundle.js?v=4"></script>
+  <script src="dataset.js?v=4"></script>
+  <script src="insertion_sort.js?v=4"></script>
+  <script src="merge_sort.js?v=4"></script>
+  <script src="benchmark.js?v=4"></script>
+  <script src="main.js?v=4"></script>
+</body>
+</html>
